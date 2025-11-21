@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Agenda Inteligente</title>
+<style>
+  body {
+    background:#0f1724;
+    color:#e6eef6;
+    font-family: Arial, sans-serif;
+    display:flex;
+    justify-content:center;
+    padding-top:40px;
+  }
+
+  .card {
+    background:#152033;
+    padding:20px;
+    border-radius:12px;
+    width:320px;
+    box-shadow:0 6px 25px rgba(0,0,0,0.4);
+  }
+  
+  h2 {
+    margin-top:0;
+    text-align:center;
+    color:#6ee7b7;
+  }
+
+  input {
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:none;
+    margin-bottom:12px;
+    outline:none;
+  }
+
+  button {
+    width:100%;
+    padding:10px;
+    background:#6ee7b7;
+    color:#0f1724;
+    font-weight:bold;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    margin-bottom:10px;
+  }
+
+  ul {
+    padding-left:0;
+    list-style:none;
+  }
+
+  li {
+    background:#1e2c44;
+    padding:10px;
+    margin-bottom:8px;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  .delete {
+    background:#fb7185;
+    border:none;
+    color:white;
+    padding:6px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Agenda Inteligente</h2>
+
+  <input id="tareaInput" type="text" placeholder="Escribe una tarea...">
+  <button id="agregarBtn">Agregar</button>
+  <button id="leerBtn">Leer tareas</button>
+
+  <ul id="lista"></ul>
+</div>
+
+<script>
+  let tareas = [];
+
+  function cargar() {
+    const guardado = localStorage.getItem("agenda");
+    tareas = guardado ? JSON.parse(guardado) : [];
+    render();
+  }
+
+  function guardar() {
+    localStorage.setItem("agenda", JSON.stringify(tareas));
+  }
+
+  function agregar() {
+    const input = document.getElementById("tareaInput");
+    const texto = input.value.trim();
+    if (texto === "") return;
+
+    tareas.push({
+      id: Date.now(),
+      text: texto
+    });
+
+    input.value = "";
+    guardar();
+    render();
+  }
+
+  function borrar(id) {
+    tareas = tareas.filter(t => t.id !== id);
+    guardar();
+    render();
+  }
+
+  function render() {
+    const ul = document.getElementById("lista");
+    ul.innerHTML = "";
+
+    tareas.forEach(t => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        ${t.text}
+        <button class="delete" onclick="borrar(${t.id})">X</button>
+      `;
+      ul.appendChild(li);
+    });
+  }
+
+  function leerTareas() {
+    if (tareas.length === 0) {
+      hablar("No tienes tareas pendientes.");
+      return;
+    }
+
+    const mensaje = tareas.map(t => t.text).join(". ");
+    hablar("Tus tareas son: " + mensaje);
+  }
+
+  function hablar(texto) {
+    const voice = new SpeechSynthesisUtterance(texto);
+    voice.lang = "es-ES";
+    speechSynthesis.speak(voice);
+  }
+
+  document.getElementById("agregarBtn").addEventListener("click", agregar);
+  document.getElementById("leerBtn").addEventListener("click", leerTareas);
+
+  cargar();
+</script>
+
+</body>
+</html>
